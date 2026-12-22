@@ -58,3 +58,16 @@ See README.md for launch, tests and rollback instructions.
 - Actual full-page screenshots from this run: [desktop](docs/dashboard-desktop.png) and [mobile](docs/dashboard-mobile.png). Retrieved the Actions artifact and verified archive SHA-256 digest `6781d232545f14cf2404ff8d8bfebe223aec6083660e2d67a0472991296fbfbd`, then visually inspected both images. No mockups substituted.
 - 16 Python tests, existing JavaScript frontend regression, 7 demo tests and Python/JS syntax checks passed on the successful run and locally. Source files `scanner.py`, `scanner_data.py`, `frontend.html` and the original launcher were byte-for-byte unchanged from abf4fbe.
 - Demo remains unpublished. Pages workflow is gated to portfolio-demo, and only static demo files can be uploaded. Live link is intentionally pending publication and actual URL verification.
+
+
+## Portfolio publication and final release preparation — 22 December 2026
+
+- GitHub Pages publication commit: `cbd1698df6c9f364cded915d6c8087c2067204fe`; branch: `portfolio-demo`.
+- Verified [publication run 51069369180](https://github.com/Tejahk/advanced-port-scanner-/actions/runs/51069369180): verification and deployment jobs both concluded successfully. Deployment logs identify the exact publication commit and environment URL.
+- Live demo: https://tejahk.github.io/advanced-port-scanner-/. Project owner confirmed public demo acceptance and reported updating GitHub About.
+- Independent direct check: opened the live URL; confirmed the **SIMULATED DEMO** banner, fixture-only scenario selector, and successful Web application lab at 100% (8/8 synthetic checks: 3 open, 3 closed, 2 filtered; 2 hosts). CSV/HTML/XML controls became available after completion. No real scan was performed.
+- Documentation-only finalization on `feature/scanner-stabilization`; application sources, tests, dependencies, Actions workflow and deployment protection rules are unchanged from the publication commit.
+- Reran 16 Python tests, the existing frontend JavaScript regression, 7 demo tests, and Python/JavaScript syntax checks locally. Test-only CI also runs 1440×900/390×844 browser checks on the final documentation checkpoint.
+- Original remote main remains `1da819dbf2abe9683fc466b4e5ed77ae63cdd858`. Its ancestry was checked; main is a strict ancestor of the stabilization branch and is eligible for a fast-forward only. The concurrent branch tips will be rechecked before any main update.
+- Existing `portfolio-demo` deployment remains pinned to `cbd1698`; no redeployment or branch changes requested. `phase1-original` remains in the local rollback checkpoint. Stable annotated tag `v1.0.0` is prepared locally and will not be pushed until the owner approves. Original and finalized branches, publication branch, rollback tag and stable tag are included in the final bundle.
+- The prior unpublished/pending entries above are historical. Current state: published synthetic demo accepted, release awaiting approval. No merge into main, remote tag push, force-push, history rewrite or deployment protection changes performed.

@@ -2,7 +2,7 @@
 
 A Python-based TCP connect scanner for authorized IPv4 networks, with a browser dashboard for port inventory, passive service greetings, scan progress, cancellation, filtering and report exports. A separate, dependency-free static demo replays synthetic network scenarios without connecting to any targets.
 
-**Live Demo:** Publication is pending approval. Preview the [static demo locally](#preview-the-synthetic-demo). A live Pages link will be added only after deployment and verification.
+**Live Demo:** [Open the interactive Advanced Port Scanner demo](https://tejahk.github.io/advanced-port-scanner-/) — synthetic scenarios only; no real network scanning or backend.
 
 ## Dashboard
 
@@ -161,4 +161,4 @@ PROJECT_STATUS.md             Detailed development and verification record
 
 IPv4/TCP only; full-range scans are disabled. No reverse DNS, MAC collection, TLS certificate inspection, active service fingerprinting, persistent storage or multi-user isolation. OS hints are tentative. The HTTP server is not a production server; do not expose it publicly. A running batch may finish after cancellation/time budget. Synthetic data is for demonstration and is not evidence of real hosts.
 
-See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification details and [publication instructions](docs/PUBLICATION.md) for the approval-gated Pages process.
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification details and [release and publication instructions](docs/PUBLICATION.md) for the gated release process.
