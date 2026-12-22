@@ -47,5 +47,14 @@ See README.md for launch, tests and rollback instructions.
 - Original scanner source, datasets and local frontend are unchanged. Three deterministic documentation-IP fixtures live in a separate static directory; no real TCP networking, backend calls, login, databases or keys.
 - Browser flow has scenario selection, timed fixture checks, cancellation with partial results, replay, text/state filtering, expandable per-host details, and explicitly synthetic CSV/HTML/XML exports.
 - Local rerun: 16 Python tests and existing frontend regression passed; 7 static demo Node tests passed.
-- Browser preview in the cloud environment could not access the local preview server. Test-only GitHub Actions workflow prepared to run real Chromium at 1440×900 and 390×844, exercise controls/downloads, assert no horizontal overflow or unexpected requests, and capture screenshots. Results pending.
+- Browser preview in the cloud environment could not access the local preview server. Test-only GitHub Actions workflow prepared to run real Chromium at 1440×900 and 390×844, exercise controls/downloads, assert no horizontal overflow or unexpected requests, and capture screenshots. Initial CI runs identified an unsupported OS/browser version, an unavailable package pin, a slow dependency-install path, and a CSP-blocked test assertion. Browser tooling was corrected without weakening the CSP or changing the genuine scanner.
 - Publication workflow is gated to a separate, not-created `portfolio-demo` branch. No Pages configuration, deployment, billing, or merge into main performed.
+
+
+### Browser verification completed
+
+- Successful test-only run: https://github.com/Tejahk/advanced-port-scanner-/actions/runs/51067540454 (commit f887930142aa915cf3ecb2b7ba7a82b117b89f04).
+- Desktop viewport 1440×900 and mobile viewport 390×844 passed: scenario selection, progress, cancellation, replay, text and state filters, expanded results, and CSV/HTML/XML downloads. No page-level horizontal overflow, JavaScript page errors, or unexpected network requests. Mobile port tables scroll inside their own detail panels.
+- Actual full-page screenshots from this run: [desktop](docs/dashboard-desktop.png) and [mobile](docs/dashboard-mobile.png). Retrieved the Actions artifact and verified archive SHA-256 digest `6781d232545f14cf2404ff8d8bfebe223aec6083660e2d67a0472991296fbfbd`, then visually inspected both images. No mockups substituted.
+- 16 Python tests, existing JavaScript frontend regression, 7 demo tests and Python/JS syntax checks passed on the successful run and locally. Source files `scanner.py`, `scanner_data.py`, `frontend.html` and the original launcher were byte-for-byte unchanged from abf4fbe.
+- Demo remains unpublished. Pages workflow is gated to portfolio-demo, and only static demo files can be uploaded. Live link is intentionally pending publication and actual URL verification.

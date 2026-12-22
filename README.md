@@ -6,7 +6,9 @@ A Python-based TCP connect scanner for authorized IPv4 networks, with a browser 
 
 ## Dashboard
 
-A verified browser screenshot will be added here after the desktop and mobile browser checks complete. The demo is explicitly labeled **SIMULATED**.
+![Advanced Port Scanner synthetic dashboard showing completed web application scenario](docs/dashboard-desktop.png)
+
+Actual browser capture from the completed synthetic web lab scenario. [Mobile dashboard screenshot](docs/dashboard-mobile.png).
 
 ## Key features
 
@@ -115,7 +117,7 @@ On Linux/macOS use `python3` if needed. Open `http://127.0.0.1:8765`. Choose a s
 - 16 Python regression tests passed, including controlled loopback open/closed socket tests, concurrent admission, cancellation, validation and security checks.
 - Windows startup, local browser dashboard and actual open port `127.0.0.1:9876` manually confirmed by the project owner.
 - JavaScript frontend regression passed; 7 static demo tests passed covering scenarios, progress, cancellation, replay, filters, exports and network isolation.
-- Desktop/mobile browser verification is pending the test-only Actions run.
+- Desktop (1440×900) and mobile (390×844) Chromium browser checks passed: scenario selection, progress, cancellation, replay, filtering, expandable results and CSV/HTML/XML downloads. No page-level horizontal overflow or unexpected network requests. [Verified Actions run](https://github.com/Tejahk/advanced-port-scanner-/actions/runs/51067540454).
 
 Reproduce from the repository directory:
 
@@ -127,7 +129,15 @@ node --check demo/app.js
 node --check demo/fixtures.js
 ```
 
-Optional browser tests: install Playwright and Chromium, then run `python tests/demo_browser.py`. The browser dependencies are test-only; runtime has no third-party dependencies.
+Optional browser tests (test-only dependencies):
+
+```sh
+python -m pip install playwright==1.66.1
+python -m playwright install chromium
+python tests/demo_browser.py
+```
+
+On Linux/macOS use `python3` if required. If using an installed Chromium executable, set the `DEMO_CHROME` environment variable to its path. Screenshots are captured in `browser-evidence/`. Runtime has no third-party dependencies.
 
 ## Project structure
 
