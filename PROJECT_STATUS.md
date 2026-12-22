@@ -1,0 +1,42 @@
+# Phase 1 — Audit and stabilization
+
+## Original baseline
+
+- Repository: Tejahk/advanced-port-scanner-
+- Original main: 1da819dbf2abe9683fc466b4e5ed77ae63cdd858 (Initial commit)
+- One tracked file: Advanced_Port_Scanner (1).py, 2,314 lines. No AGENTS.md present.
+- Original main unchanged. Stabilization is isolated on feature/scanner-stabilization.
+- No public deployment, billing changes, or main merge.
+
+## Findings and remediation
+
+| Finding | Phase 1 remediation |
+| --- | --- |
+| Embedded hardcoded backend address | Relative same-origin API requests; configurable local listening port |
+| Recursive lock acquisition during cancellation | Instance-owned manager, event cancellation, atomic admission and terminal states |
+| Unvalidated ranges and eager expansion | Reject invalid/mixed unauthorized selections before network activity; bound host/port/check counts |
+| Windows refusal code and ping syntax | Handle POSIX/WinSock refusal/timeout codes; remove platform-specific ping/ARP subprocesses |
+| Shared hostname/result globals | Explicit per-scan target labels and instance-owned locked snapshots |
+| Unbounded workers, queued tasks and body | Bounded batch, worker limit, time budget, body size, socket idle timeout |
+| Unrestricted CORS and injection | Local bind, origin/host validation, ephemeral token, escaping HTML/XML and CSV formula protection |
+| Incorrect completion/cancellation | Distinct idle/running/cancelling/completed/cancelled/failed; actual completed-check progress |
+| Missing tests and docs | Standard-library unittest suite, Node frontend regression, optional browser smoke, README |
+
+## Verified results
+
+Environment: Linux, Python 3.12.16, Node 24.24.0.
+
+- 16 Python regression tests passed: validation, API, scope and origin enforcement, cancellation/conflict, concurrency, worker failure, Windows socket codes via mocks, controlled real TCP open/closed and passive banner.
+- Real TCP test used exactly two owned ephemeral loopback sockets (one listening with a test greeting, one bound without listening). No external network targets were scanned.
+- Python compilation and JavaScript syntax check passed.
+- Node frontend regression passed: escaped hostile banner/hostname rendering, CSV quoting/formula prefix, HTML/XML output escaping, cancellation/failure messages.
+- Browser smoke was attempted but Chromium's executable was missing from this environment; browser runtime/layout/download behavior is **not verified**. Optional smoke script is provided for a machine with Chromium/Playwright.
+- Windows compatibility was reviewed and WinSock error handling tested with mocks. Native Windows execution is **not verified**.
+
+## Limitations and remaining work
+
+The checkpoint is a local-only tool, not production/public-ready. Original active protocol probes, wide/full port sweeps, arbitrary DNS, reverse DNS/ARP and TTL OS detection are intentionally disabled or deferred. Passive OS hints are estimates; service/risk labels are not verified vulnerabilities. Only IPv4 loopback and explicitly configured RFC1918 targets are supported. One local session, in-memory results, no persistence, no multi-user isolation. The synchronous standard-library HTTP server and socket idle timeout are not hardened against a malicious local process or public load. Cancellation waits for the current bounded batch; a scan can exceed its time budget by one batch. Actual browser and Windows execution remain acceptance items. No deployment or Phase 2 work authorized.
+
+For Phase 2 only after approval: verify actual Windows/browser behavior, design a fully isolated fixture-only public demonstration, review abuse resistance and accessibility, and choose a no-billing deployment plan. Never publish the real scanner API.
+
+See README.md for launch, tests and rollback instructions.
