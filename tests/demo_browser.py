@@ -1,5 +1,4 @@
 """Real Chromium demo checks and screenshot capture; no external sites or scan API."""
-import contextlib
 import functools
 import http.server
 import os
@@ -23,7 +22,7 @@ def main():
         url = f"http://127.0.0.1:{server.server_port}/"
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get("DEMO_CHROME"))
                 for size, file in [({"width":1440,"height":900},"dashboard-desktop.png"),({"width":390,"height":844},"dashboard-mobile.png")]:
                     context = browser.new_context(viewport=size, accept_downloads=True, device_scale_factor=1)
                     page = context.new_page()
