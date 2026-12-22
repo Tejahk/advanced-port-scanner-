@@ -1,0 +1,49 @@
+name: Publish synthetic demo only
+# Intentionally does not run on feature/scanner-stabilization or main.
+# Publication requires approving and explicitly creating/pushing portfolio-demo.
+on:
+  push:
+    branches: [portfolio-demo]
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify scanner and static demo
+        run: |
+          python -m unittest discover -s tests -v
+          node tests/frontend.test.cjs
+          node --test tests/demo.test.cjs
+      - name: Prepare allowlisted static files
+        run: |
+          mkdir -p pages-artifact
+          cp demo/index.html demo/styles.css demo/fixtures.js demo/app.js demo/.nojekyll pages-artifact/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: pages-artifact
+  deploy:
+    if: github.ref == 'refs/heads/portfolio-demo'
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy only synthetic static files
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Advanced Port Scanner — Synthetic Demo</title>
+<link rel="stylesheet" href="./styles.css">
+<script src="./fixtures.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header class="hdr">
+  <div class="hdr-l">
+    <div class="hdr-logo">
+      <svg viewBox="0 0 48 48" fill="none">
+        <circle cx="24" cy="24" r="21" stroke="#00d4ff" stroke-width="1.2" stroke-dasharray="5 3"/>
+        <circle cx="24" cy="24" r="13" stroke="#00d4ff" stroke-width="1" opacity=".5"/>
+        <circle cx="24" cy="24" r="5.5" stroke="#00ff9d" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="2" fill="#00d4ff"/>
+        <line x1="24" y1="3" x2="24" y2="11" stroke="#00d4ff" stroke-width="1.5"/>
+        <line x1="24" y1="37" x2="24" y2="45" stroke="#00d4ff" stroke-width="1.5"/>
+        <line x1="3" y1="24" x2="11" y2="24" stroke="#00d4ff" stroke-width="1.5"/>
+        <line x1="37" y1="24" x2="45" y2="24" stroke="#00d4ff" stroke-width="1.5"/>
+      </svg>
+    </div>
+    <div class="hdr-title"><h1>Advanced Port Scanner</h1></div>
+    <span class="real-badge">SIMULATED DEMO</span>
+  </div>
+  <div class="hdr-r"><div class="conn-status"><span class="conn-dot connected"></span> Fixture mode · No backend</div>
+    <div class="conn-status"><span class="sdot" id="sDot"></span><span id="sTxt" role="status">IDLE</span></div></div>
+  <div class="sweep" id="sw"></div>
+</header>
+<section class="backend-notice show" aria-label="Simulation notice">
+  <b>Synthetic network scenarios — no real TCP connections</b><br>
+  Results are predefined examples using documentation-only IP addresses. This public demo cannot scan a live target. The genuine scanner runs locally.
+</section>
+<main class="grid">
+  <div>
+    <section class="pnl" aria-labelledby="scenario-title">
+      <h2 class="pnl-ttl" id="scenario-title">Scan scenario</h2>
+      <label class="flbl" for="scenario">Predefined target</label>
+      <select id="scenario" class="finp"></select>
+      <p class="hint" id="description"></p>
+      <div class="pnl-ttl">Fixture scope</div>
+      <div class="sgrid">
+        <div class="sbox"><div class="sval" id="scopeHosts">0</div><div class="slbl">Example hosts</div></div>
+        <div class="sbox"><div class="sval" id="scopeChecks">0</div><div class="slbl">Port checks</div></div>
+      </div>
+      <p class="hint" id="scopeIps"></p>
+      <div class="brow">
+        <button id="bscan" class="btn btn-scan" type="button">Run simulation</button>
+        <button id="bstop" class="btn btn-stop" type="button" disabled>Stop</button>
+      </div>
+      <div class="progsec">
+        <div class="proghdr"><span class="proglbl">Progress</span><span class="progpct" id="pp">0%</span></div>
+        <div class="progbar" id="progress" role="progressbar" aria-label="Simulation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="progfill" id="pf"></div></div>
+        <div class="progdet" id="pd" aria-live="polite">Choose a scenario to begin.</div>
+      </div>
+      <div class="sgrid">
+        <div class="sbox"><div class="sval" id="sH">0</div><div class="slbl">Hosts checked</div></div>
+        <div class="sbox"><div class="sval oc" id="sO">0</div><div class="slbl">Open</div></div>
+        <div class="sbox"><div class="sval cc" id="sC">0</div><div class="slbl">Closed</div></div>
+        <div class="sbox"><div class="sval fc" id="sF">0</div><div class="slbl">Filtered</div></div>
+      </div>
+    </section>
+    <section class="pnl">
+      <h2 class="pnl-ttl">Simulation log</h2>
+      <div id="logEl" class="nmap-term" role="log" aria-label="Simulation activity"></div>
+    </section>
+  </div>
+  <section class="rcol" aria-label="Scan results">
+    <div class="tbar">
+      <span class="tbar-lbl">Synthetic results — <b id="rCount">0</b> matching ports</span>
+      <input type="search" id="srch" class="srch" placeholder="Filter IP, port, service…" aria-label="Filter results">
+      <select id="statusFilter" class="finp" aria-label="Filter by port state">
+        <option value="all">All states</option><option value="open">Open</option><option value="closed">Closed</option><option value="filtered">Filtered</option>
+      </select>
+      <div class="exgrp">
+        <button class="bex csv" data-format="csv" disabled>CSV</button>
+        <button class="bex htm" data-format="html" disabled>HTML</button>
+        <button class="bex xml" data-format="xml" disabled>XML</button>
+      </div>
+    </div>
+    <div class="rpnl">
+      <div class="thdr"><div>Hostname</div><div>Address</div><div>Port results · expand</div></div>
+      <div class="tbody" id="tbody"><div class="empty"><p>No results yet. Run a synthetic scenario.</p></div></div>
+    </div>
+    <p class="demo-foot">Exports include every completed fixture check, not only filtered rows. Risk hints are illustrative port-based labels, not vulnerability findings.</p>
+  </section>
+</main>
+<footer class="demo-foot">For genuine authorized TCP scanning, follow the <a href="https://github.com/Tejahk/advanced-port-scanner-">project repository</a> instructions. No login, API, or external service is used here.</footer>
+</div>
+</body>
+</html>

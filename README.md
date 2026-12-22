@@ -1,68 +1,154 @@
 # Advanced Port Scanner
 
-Local TCP inventory and reporting tool for networks you own or have explicit authorization to inspect. Phase 1 stabilizes the original Python/HTML implementation without a visual redesign.
+A Python-based TCP connect scanner for authorized IPv4 networks, with a browser dashboard for port inventory, passive service greetings, scan progress, cancellation, filtering and report exports. A separate, dependency-free static demo replays synthetic network scenarios without connecting to any targets.
 
-**This is not a public scanning service.** The HTTP server always binds to 127.0.0.1. Do not forward its port, expose it through a tunnel or reverse proxy, or deploy this live scan API. A future portfolio demo should use isolated fixtures or prerecorded synthetic results.
+**Live Demo:** Publication is pending approval. Preview the [static demo locally](#preview-the-synthetic-demo). A live Pages link will be added only after deployment and verification.
 
-## Run locally (Windows, macOS, Linux)
+## Dashboard
 
-Requires Python 3.10+; there are no third-party runtime dependencies.
+A verified browser screenshot will be added here after the desktop and mobile browser checks complete. The demo is explicitly labeled **SIMULATED**.
 
-```text
+## Key features
+
+- Genuine TCP socket checks with open, closed, filtered and error states; port-based service labels and optional passive greeting/OS hints.
+- Bounded IPv4 ranges, CIDR blocks, pinned aliases and mixed targets in an explicitly authorized scope.
+- Concurrent TCP checks with atomic scan admission, cooperative cancellation and progress based on completed checks.
+- Browser dashboard with host expansion, search and CSV/HTML/XML reporting.
+- Interactive static demo with three synthetic scenarios, progress, replay, cancellation, text/state filtering and labeled reports.
+- Local-only API with scope validation, origin/host checks and an ephemeral session token.
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Scanner and API | Python 3.10+, sockets, HTTPServer, ipaddress, ThreadPoolExecutor, threading |
+| Frontend | HTML, CSS, JavaScript |
+| Public demo | Static fixture data, JavaScript state machine, Blob downloads |
+| Testing | Python unittest, Node.js built-in tests, Playwright (optional browser tests) |
+| Publication | GitHub Actions and GitHub Pages (static files only) |
+
+## System architecture
+
+```mermaid
+flowchart LR
+    subgraph Local["Local authorized scanner"]
+        A["Browser dashboard"] <-->|"Same-origin HTTP · session token"| B["Loopback HTTP API"]
+        B --> C["Scope and port validation"]
+        C --> D["Scan manager · bounded thread pool"]
+        D --> E["Authorized IPv4 targets"]
+        D --> F["In-memory results"]
+        F --> B
+    end
+    subgraph Public["Separate static demo"]
+        G["Static HTML / CSS"] --> H["JavaScript state machine"]
+        I["Predefined synthetic fixtures"] --> H
+        H --> J["Progress · filter · report export"]
+    end
+```
+
+No connection exists between the public demo and the local scanning API.
+
+## TCP scanning workflow
+
+1. Validate target and port selections against the configured scope and resource limits.
+2. Admit one scan atomically and process selected ports in bounded worker batches.
+3. Use a TCP connect attempt with a configured timeout; a connection succeeds (open), is refused (closed), times out/is unreachable (filtered), or reports an error.
+4. For open ports, optionally read a short passive greeting; do not send protocol commands.
+5. Aggregate completed checks, publish snapshots to the dashboard and export results.
+
+A refusal indicates reachability; an unresponsive port does not establish that a host is down. Service and risk labels are port-based hints, **not confirmed vulnerabilities**.
+
+## Concurrency and resource management
+
+- One active scan per process; locked state snapshots and an event-based cancellation signal.
+- A bounded thread pool (1–16 workers) queues only one batch at a time. Cancellation prevents new batches while outstanding checks finish.
+- Limits: 32 unique hosts, 1,024 distinct ports, 2,048 total checks, 0.2–3 second connection timeout, 8 KiB request body, 120-second scan budget checked between batches.
+
+## Security and authorized use
+
+The real API binds to `127.0.0.1` only and defaults to a single loopback target. Authorized RFC1918 lab networks must be explicitly configured by the operator. Public IPs, arbitrary DNS, IPv6 and link-local addresses are rejected. Same-origin Host/Origin checks and a per-process token protect the local API; inputs and report output are validated or escaped. Do not forward the scanner port, expose it through tunnels or reverse proxies, or deploy the real API.
+
+The public demo has no backend, credentials, scanning API or user-entered target. It uses documentation-only IPv4 fixtures and a restrictive Content Security Policy that denies outbound connections.
+
+## Local installation
+
+Clone the stabilization branch (no dependencies beyond Python):
+
+```sh
+git clone -b feature/scanner-stabilization https://github.com/Tejahk/advanced-port-scanner-.git
+cd advanced-port-scanner-
+```
+
+**Windows (PowerShell)**
+
+```powershell
 python scanner.py
 ```
 
-Open the reported http://127.0.0.1:9876 address if the browser does not open automatically. Use `--no-browser` to suppress automatic opening, or `--port 9877` if the default port is busy. The legacy script `python "Advanced_Port_Scanner (1).py"` still launches the app.
+**Linux/macOS**
 
-Default target scope is 127.0.0.1 only. To inspect a separately authorized private lab, explicitly configure the scope at startup using `--allow-network <authorized-RFC1918-CIDR>`. To use a pinned lab hostname, add `--alias <name=authorized-IP>`. These are operator settings, not request parameters. No public IP scope, arbitrary DNS, IPv6, or link-local targets are supported. Do not configure networks you do not own or have permission to inspect.
+```sh
+python3 scanner.py
+```
 
-## Features and limits
+Open the address printed by the server (default `http://127.0.0.1:9876`) if the browser does not open automatically. To check the scanner's own HTTP listener, select target `127.0.0.1`, Custom ports, and port `9876`. Stop the server with Ctrl+C. Use `--no-browser` to suppress automatic opening or `--port 9877` if the default port is occupied. For other authorized local lab targets, see `python scanner.py --help`.
 
-- Single IPv4 address, bounded full/short range, CIDR, pinned aliases, and mixed targets.
-- Common and extended port presets; custom TCP ports/ranges between 1 and 65535.
-- Open/closed/filtered/error results, passive greeting (if sent), service name inferred by port, tentative OS hint, filtering and CSV/HTML/XML exports.
-- No extra discovery probes: only selected ports are contacted. A refusal demonstrates reachability; no response does not prove a host is down.
-- No MAC collection, reverse DNS, active protocol probes, TLS certificate inspection, or definitive OS identification in this checkpoint; these were deliberately removed/deferred to keep local verification bounded and avoid unexpected network activity.
-- Full-range preset is disabled. Limits: 32 unique hosts, 1024 distinct ports, 2048 total checks, 1–16 workers, 0.2–3 second connection timeout, 8 KiB JSON body, 120-second scan budget checked between batches. One in-flight scan per process; cancellation stops new batches but lets the current bounded batch finish.
-- Results live only in process memory. Restart clears them. A second local tab shares the process session and may see/control the same scan. Not designed for multi-user hosting.
+## Preview the synthetic demo
 
-## Architecture and local API
+Serve the isolated static directory only:
 
-`scanner.py`: validation, scope management, TCP engine, scan lifecycle, local HTTP server.
-`scanner_data.py`: existing service labels, risk hints, presets and passive banner parsing. Risk labels are informational port-based hints, not vulnerability findings.
-`frontend.html`: existing layout, same-origin fetches, escaped rendering and exports.
-`tests/`: regression suite and optional browser smoke.
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory demo
+```
 
-API routes: GET /, /ping, /status, /results, /resolve; POST /scan and /stop. API calls require the ephemeral local session token injected into the served page. Host and Origin checks reject foreign origins; no permissive CORS. The local server limits body size and has a socket idle timeout. This is not a production HTTP server or a multi-user authentication system.
+On Linux/macOS use `python3` if needed. Open `http://127.0.0.1:8765`. Choose a scenario, run the simulation, expand results, filter by text/state and download reports. The demo never sends TCP probes, and exported results explicitly say SIMULATED.
 
-## Tests
+| Genuine local scanner | Synthetic public demo |
+| --- | --- |
+| Real TCP connections to authorized scope | Predefined documentation IPs only |
+| Python process with loopback HTTP API | Browser-only HTML/CSS/JS |
+| Actual socket outcomes | Fictional port states and latency values |
+| Local result exports | Clearly labeled synthetic result exports |
 
-From the repository directory:
+## Verified testing
+
+- 16 Python regression tests passed, including controlled loopback open/closed socket tests, concurrent admission, cancellation, validation and security checks.
+- Windows startup, local browser dashboard and actual open port `127.0.0.1:9876` manually confirmed by the project owner.
+- JavaScript frontend regression passed; 7 static demo tests passed covering scenarios, progress, cancellation, replay, filters, exports and network isolation.
+- Desktop/mobile browser verification is pending the test-only Actions run.
+
+Reproduce from the repository directory:
 
 ```sh
 python -m unittest discover -s tests -v
 node tests/frontend.test.cjs
-python -m py_compile scanner.py scanner_data.py "Advanced_Port_Scanner (1).py"
+node --test tests/demo.test.cjs
+node --check demo/app.js
+node --check demo/fixtures.js
 ```
 
-The Node regression test evaluates the embedded frontend JavaScript, checking rendering, export escaping and terminal status messages. Python tests create controlled ephemeral loopback listeners or mock sockets; no external host is scanned. Optional browser smoke requires locally installed Playwright and Chromium (not runtime dependencies). On PowerShell: set `$env:PYTHONPATH = "."` and `$env:CHROMIUM_PATH` to your browser executable, then run `python tests/browser_smoke.py`. Browser verification is pending, see PROJECT_STATUS.md.
+Optional browser tests: install Playwright and Chromium, then run `python tests/demo_browser.py`. The browser dependencies are test-only; runtime has no third-party dependencies.
 
-## Rollback and checkpoint
+## Project structure
 
-Original main: `1da819dbf2abe9683fc466b4e5ed77ae63cdd858`. Phase 1 changes belong only to `feature/scanner-stabilization`.
-
-To inspect the untouched original without overwriting your work: `git switch main`. To return to the stabilized version: `git switch feature/scanner-stabilization`. Commit or stash local work before switching. Never hard-reset a branch with uncommitted work.
-
-The delivered Git bundle contains the original main, rollback tag `phase1-original`, and stabilization branch. Verify and clone it in a new folder:
-
-```sh
-git clone -b feature/scanner-stabilization advanced-port-scanner-phase1.bundle scanner-phase1
-cd scanner-phase1
-git fsck --full
-git log -1 --oneline
-git show phase1-original --stat
-python -m unittest discover -s tests -v
-node tests/frontend.test.cjs
+```text
+scanner.py                    Local API, validation, concurrency, TCP engine
+scanner_data.py               Service mappings and passive banner heuristics
+frontend.html                 Genuine local scanner dashboard
+Advanced_Port_Scanner (1).py  Backward-compatible launcher
+demo/                         Isolated static synthetic demo
+  index.html
+  styles.css
+  fixtures.js
+  app.js
+tests/                        Backend, frontend, fixture and browser checks
+.github/workflows/            Test-only CI and gated Pages publication
+docs/                         Publication instructions and browser evidence
+PROJECT_STATUS.md             Detailed development and verification record
 ```
 
-Do not merge, publish a live API, or proceed to Phase 2 until reviewed.
+## Known limitations
+
+IPv4/TCP only; full-range scans are disabled. No reverse DNS, MAC collection, TLS certificate inspection, active service fingerprinting, persistent storage or multi-user isolation. OS hints are tentative. The HTTP server is not a production server; do not expose it publicly. A running batch may finish after cancellation/time budget. Synthetic data is for demonstration and is not evidence of real hosts.
+
+See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verification details and [publication instructions](docs/PUBLICATION.md) for the approval-gated Pages process.

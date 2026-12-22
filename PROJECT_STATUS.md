@@ -40,3 +40,12 @@ The checkpoint is a local-only tool, not production/public-ready. Original activ
 For Phase 2 only after approval: verify actual Windows/browser behavior, design a fully isolated fixture-only public demonstration, review abuse resistance and accessibility, and choose a no-billing deployment plan. Never publish the real scanner API.
 
 See README.md for launch, tests and rollback instructions.
+
+## Portfolio demo — preparation
+
+- Continued from abf4fbe75915ae48c8049c344763f7ab6be66949. Project owner confirmed native Windows startup, browser dashboard opening, and open TCP port 127.0.0.1:9876 detection. This is owner-reported manual verification, not independently rerun on Windows.
+- Original scanner source, datasets and local frontend are unchanged. Three deterministic documentation-IP fixtures live in a separate static directory; no real TCP networking, backend calls, login, databases or keys.
+- Browser flow has scenario selection, timed fixture checks, cancellation with partial results, replay, text/state filtering, expandable per-host details, and explicitly synthetic CSV/HTML/XML exports.
+- Local rerun: 16 Python tests and existing frontend regression passed; 7 static demo Node tests passed.
+- Browser preview in the cloud environment could not access the local preview server. Test-only GitHub Actions workflow prepared to run real Chromium at 1440×900 and 390×844, exercise controls/downloads, assert no horizontal overflow or unexpected requests, and capture screenshots. Results pending.
+- Publication workflow is gated to a separate, not-created `portfolio-demo` branch. No Pages configuration, deployment, billing, or merge into main performed.

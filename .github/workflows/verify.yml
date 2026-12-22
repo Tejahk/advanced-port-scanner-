@@ -1,0 +1,41 @@
+name: Verify scanner and static demo
+on:
+  push:
+    branches: ['feature/scanner-stabilization', 'portfolio-demo']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Local scanner and static fixture regressions
+        run: |
+          python -m unittest discover -s tests -v
+          python -m py_compile scanner.py scanner_data.py "Advanced_Port_Scanner (1).py"
+          node tests/frontend.test.cjs
+          node --test tests/demo.test.cjs
+          node --check demo/app.js
+          node --check demo/fixtures.js
+      - name: Install browser test tooling
+        run: |
+          python -m pip install playwright==1.51.0
+          python -m playwright install --with-deps chromium
+      - name: Desktop and mobile browser checks
+        run: python tests/demo_browser.py
+      - name: Save verified dashboard screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard-screenshots
+          path: browser-evidence/*.png
+          if-no-files-found: error
+          retention-days: 14
