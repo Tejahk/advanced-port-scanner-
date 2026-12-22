@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import threading
 import xml.etree.ElementTree as ET
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get("SCREENSHOT_DIR", ROOT / "browser-evidence"))
@@ -38,7 +38,7 @@ def main():
                     assert page.get_by_text("SIMULATED DEMO").is_visible()
                     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                     page.get_by_role("button",name="Run simulation").click()
-                    page.wait_for_function("Number(document.querySelector('#progress').getAttribute('aria-valuenow')) > 0")
+                    expect(page.locator("#pp")).not_to_have_text("0%")
                     page.get_by_role("button",name="Stop",exact=True).click()
                     assert page.locator("#sTxt").inner_text()=="CANCELLED"
                     pct=page.locator("#pp").inner_text()
@@ -50,7 +50,7 @@ def main():
                     assert page.locator("#scopeHosts").inner_text()=="1"
                     page.locator("#scenario").select_option("web")
                     page.get_by_role("button",name="Run simulation").click()
-                    page.wait_for_function("document.querySelector('#sTxt').textContent === 'COMPLETED'")
+                    expect(page.locator("#sTxt")).to_have_text("COMPLETED", timeout=10000)
                     assert page.locator("#pp").inner_text()=="100%"
                     assert page.locator("#sO").inner_text()=="3"
                     assert page.locator("#sC").inner_text()=="3"
